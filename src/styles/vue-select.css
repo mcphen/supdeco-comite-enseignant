@@ -1,0 +1,77 @@
+/* Minimal theme for vue-select (v4 beta) to match project inputs */
+/* Container should take full width inside labels/grids */
+.v-select { width: 100%; font-size: 14px; }
+
+/* Control */
+.vs__dropdown-toggle {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+
+/* Focus and open state */
+.vs--open .vs__dropdown-toggle,
+.vs__dropdown-toggle:focus-within {
+  border-color: #2563eb; /* primary from buttons */
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+}
+
+/* Placeholder and input */
+.vs__placeholder { color: #9ca3af; /* slate-400 */ }
+.vs__search {
+  border: none;
+  outline: none;
+  padding: 4px 2px;
+  margin: 2px 0;
+  min-width: 60px;
+}
+.vs__search::placeholder { color: #9ca3af; }
+
+/* Selected tags (multiple) */
+.vs--multiple .vs__selected {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 4px 2px 0;
+  padding: 2px 8px;
+  background: #f3f4f6; /* gray-100 */
+  color: #111827; /* gray-900 */
+  border: 1px solid #e5e7eb; /* gray-200 */
+  border-radius: 999px;
+}
+.vs__deselect { color: #6b7280; }
+.vs__deselect:hover { color: #111827; }
+
+/* Single selected value spacing */
+.vs--single .vs__selected { margin: 2px 6px 2px 0; }
+
+/* Icons */
+.vs__open-indicator, .vs__clear { fill: #6b7280; /* gray-500 */ }
+.vs__clear:hover { fill: #111827; }
+
+/* Dropdown menu */
+.vs__dropdown-menu {
+  margin-top: 6px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  max-height: 260px;
+}
+.vs__dropdown-option {
+  padding: 8px 10px;
+  color: #111827;
+}
+.vs__dropdown-option--highlight { background: #2563eb; color: #fff; }
+.vs__dropdown-option--disabled { color: #9ca3af; }
+
+/* Invalid state (if parent uses aria-invalid="true") */
+[aria-invalid="true"] .vs__dropdown-toggle { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.12); }
+
+/* Compact size helper (optional) */
+.v-select.compact .vs__dropdown-toggle { min-height: 32px; padding: 2px 6px; }
