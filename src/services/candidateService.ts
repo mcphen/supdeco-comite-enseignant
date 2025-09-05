@@ -37,6 +37,17 @@ export const candidateService = {
     const { data } = await http.get<PaginatedResponse<EnseignantCandidatureDTO>>('/comite-enseignants/candidatures', { params })
     return data
   },
+  async createAdmin(payload: {
+    nom: string
+    prenom: string
+    email: string
+    telephone?: string
+    dernier_diplome?: string
+    diplome_categorie?: 'master'|'doctorat'|'certificat'|'licence'|'autre'
+  }): Promise<{ id: number; matricule: string; message: string }>{
+    const { data } = await http.post('/comite-enseignants/candidatures', payload)
+    return data
+  },
   async get(id: number): Promise<EnseignantCandidatureDTO> {
     const { data } = await http.get<EnseignantCandidatureDTO>(`/enseignants/candidatures/${id}`)
     return data

@@ -33,6 +33,7 @@ const routes: RouteRecordRaw[] = [
 
       // Gestion des candidatures
       { path: 'candidatures', name: 'admin.candidates', component: Candidates },
+      { path: 'candidatures/create', name: 'admin.candidates.create', component: () => import('@/views/Admin/Candidates/Create.vue') },
       { path: 'candidatures/:id', name: 'admin.candidates.detail', component: CandidateDetail, props: true },
 
       // Entretiens
@@ -51,7 +52,8 @@ const routes: RouteRecordRaw[] = [
       // Paramètres
       { path: 'parametres/domaines', name: 'admin.settings.domains', component: SettingsDomains },
       { path: 'parametres/mails', name: 'admin.settings.emails', component: SettingsEmails },
-      { path: 'parametres/membres', name: 'admin.settings.members', component: SettingsMembers }
+      { path: 'parametres/membres', name: 'admin.settings.members', component: SettingsMembers },
+      { path: 'parametres/documentations', name: 'admin.settings.documentations', component: () => import('@/views/Admin/Settings/Documentations.vue') }
     ]
   }
 ]

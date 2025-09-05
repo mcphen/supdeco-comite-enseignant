@@ -105,9 +105,10 @@ const sections = [
     id: 'parametres',
     title: 'Paramètres',
     links: [
-     // { name: 'admin.settings.domains', label: "Domaines d'expertise" },
+      { name: 'admin.settings.domains', label: "Domaines d'expertise" },
      // { name: 'admin.settings.emails', label: 'Modèles de mails' },
-      { name: 'admin.settings.members', label: 'Membres du comité' }
+      { name: 'admin.settings.members', label: 'Membres du comité' },
+      { name: 'admin.settings.documentations', label: "Documents d'admission (Professeurs)" }
     ]
   }
 ]
@@ -203,7 +204,19 @@ html { --primary: #313f96; --secondary: #f6d027; --bg: #f7f8fc; }
 .chevron { transition: transform .2s ease; }
 .chevron.open { transform: rotate(180deg); }
 
-.submenu { list-style: none; margin: 0; padding: 6px; display: grid; gap: 6px; }
+.submenu {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  display: grid;
+  gap: 6px;
+  /* Use most of the viewport height while leaving room for brand/user panel */
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+  padding-right: 6px; /* avoid content under scrollbar */
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
 .submenu-link { display: block; text-decoration: none; color: #fff; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.06); }
 .submenu-link.router-link-active { background: var(--secondary); color: #1a1a1a; font-weight: 600; }
 .submenu-link:hover { background: rgba(255,255,255,.12); }

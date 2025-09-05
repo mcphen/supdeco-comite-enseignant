@@ -18,6 +18,7 @@
         <input v-model="domain" placeholder="Domaines (séparés par ,)" @keyup.enter="applyFilters" />
         <button class="btn btn-secondary" @click="toggleAdvanced">Filtres avancés</button>
         <button class="btn btn-primary" @click="applyFilters">Rechercher</button>
+        <router-link class="btn" style="margin-left:auto" :to="{ name: 'admin.candidates.create' }">➕ Ajouter un candidat</router-link>
       </div>
     </header>
 
@@ -87,6 +88,7 @@
       :disabled="loading"
       @pagechanged="onPageChanged"
     />
+
   </section>
 </template>
 
@@ -103,6 +105,7 @@ const breadcrumbItems = [
   { label: 'Dashboard', to: { name: 'admin.dashboard' } },
   { label: 'Candidats' }
 ]
+
 
 // Query state
 const q = ref('')
