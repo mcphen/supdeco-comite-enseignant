@@ -70,13 +70,74 @@ const isMobile = ref(false)
 // Accordion open section (closed by default)
 const openSection = ref<string | null>(null)
 
+// Inactivity auto-logout (60 minutes)
+const INACTIVITY_LIMIT_MS = 60 * 60 * 1000 // 1 hour
+let inactivityTimeout: number | null = null
+const LAST_ACTIVITY_KEY = 'sp_last_activity'
+
+function scheduleAutoLogout() {
+  clearInactivityTimeout()
+  // Use window.setTimeout to get number in browser TS context
+  inactivityTimeout = window.setTimeout(() => {
+    void autoLogout()
+  }, INACTIVITY_LIMIT_MS)
+}
+
+function clearInactivityTimeout() {
+  if (inactivityTimeout !== null) {
+    clearTimeout(inactivityTimeout)
+    inactivityTimeout = null
+  }
+}
+
+function recordActivity(external = false) {
+  // When called from localStorage "storage" event, avoid writing again to prevent echo loops
+  if (!external) {
+    try { localStorage.setItem(LAST_ACTIVITY_KEY, Date.now().toString()) } catch {}
+  }
+  scheduleAutoLogout()
+}
+
+async function autoLogout() {
+  try {
+    // Best-effort backend logout
+    try { (await import('@/services/authService')).authService.logout() } catch {}
+    auth.logout()
+    const { alertService } = await import('@/services/alertService')
+    await alertService.info('Votre session a expiré après une heure d\'inactivité.', 'Déconnexion automatique')
+  } finally {
+    router.push({ name: 'login' })
+  }
+}
+
+function attachActivityListeners() {
+  const events = ['mousemove', 'keydown', 'click', 'touchstart', 'scroll'] as const
+  events.forEach(evt => window.addEventListener(evt, onUserActivity, { passive: true }))
+  window.addEventListener('storage', onStorageActivity)
+}
+
+function detachActivityListeners() {
+  const events = ['mousemove', 'keydown', 'click', 'touchstart', 'scroll'] as const
+  events.forEach(evt => window.removeEventListener(evt, onUserActivity))
+  window.removeEventListener('storage', onStorageActivity)
+}
+
+function onUserActivity() { recordActivity(false) }
+function onStorageActivity(e: StorageEvent) {
+  if (e.key === LAST_ACTIVITY_KEY) {
+    // Activity from another tab
+    recordActivity(true)
+  }
+}
+
 // Menu sections
 const sections = [
   {
     id: 'candidatures',
     title: 'Gestion des candidatures',
     links: [
-      { name: 'admin.candidates', label: 'Liste des candidats' }
+      { name: 'admin.candidates', label: 'Liste des candidats' },
+      { name: 'admin.invitations', label: 'Invitations' }
     ]
   },
   {
@@ -160,10 +221,27 @@ watch(() => route.name, () => syncOpenSectionWithRoute(), { immediate: true })
 onMounted(() => {
   handleResize()
   window.addEventListener('resize', handleResize)
+  // Start inactivity tracking when layout mounts for authenticated area
+  attachActivityListeners()
+  // If last activity exists and is older than the limit, logout immediately
+  try {
+    const last = localStorage.getItem(LAST_ACTIVITY_KEY)
+    if (last) {
+      const age = Date.now() - parseInt(last, 10)
+      if (!Number.isNaN(age) && age > INACTIVITY_LIMIT_MS) {
+        void autoLogout()
+        return
+      }
+    }
+  } catch {}
+  // Initialize last activity and schedule auto-logout
+  recordActivity(false)
 })
 
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
+  detachActivityListeners()
+  clearInactivityTimeout()
 })
 </script>
 

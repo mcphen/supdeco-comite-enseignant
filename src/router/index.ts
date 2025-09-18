@@ -53,7 +53,11 @@ const routes: RouteRecordRaw[] = [
       { path: 'parametres/domaines', name: 'admin.settings.domains', component: SettingsDomains },
       { path: 'parametres/mails', name: 'admin.settings.emails', component: SettingsEmails },
       { path: 'parametres/membres', name: 'admin.settings.members', component: SettingsMembers },
-      { path: 'parametres/documentations', name: 'admin.settings.documentations', component: () => import('@/views/Admin/Settings/Documentations.vue') }
+      { path: 'parametres/documentations', name: 'admin.settings.documentations', component: () => import('@/views/Admin/Settings/Documentations.vue') },
+
+      // Invitations
+      { path: 'invitations', name: 'admin.invitations', component: () => import('@/views/Admin/Invitations/Index.vue') },
+      { path: 'invitations/create', name: 'admin.invitations.create', component: () => import('@/views/Admin/Invitations/Create.vue') }
     ]
   }
 ]
