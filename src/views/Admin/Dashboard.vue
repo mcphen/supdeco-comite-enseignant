@@ -1,9 +1,20 @@
 <template>
   <section class="wrap">
     <Breadcrumb :items="breadcrumbItems" />
-    <h1>Tableau de bord</h1>
+    <div class="row" style="justify-content:space-between; align-items:center;">
+          <h1>Tableau de bord</h1>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+            <button class="btn btn-secondary" @click="exportExcelByExpertise" :disabled="exporting" title="Exporter la liste des professeurs par domaine (Excel)">
+              {{ exporting ? 'Export...' : 'Exporter par domaine (Excel)' }}
+            </button>
+            <button class="btn btn-secondary" @click="exportExcelByDiplomeCategorie" :disabled="exporting" title="Exporter la liste des professeurs par catégorie de diplôme (Excel)">
+              {{ exporting ? 'Export...' : 'Exporter par diplôme (Excel)' }}
+            </button>
+            <small v-if="exportError" class="error">{{ exportError }}</small>
+          </div>
+        </div>
 
-    <div class="kpis">
+        <div class="kpis">
       <div class="kpi">
         <div class="label">Candidats inscrits</div>
         <div class="value">{{ loading ? '...' : totalCandidats }}</div>
@@ -111,6 +122,10 @@ import http from '@/api/http'
 const loading = ref(true)
 const error = ref<string | null>(null)
 
+// Export Excel state
+const exporting = ref(false)
+const exportError = ref<string | null>(null)
+
 const totalCandidats = ref<number>(0)
 const dossiersSoumis = ref<number>(0)
 const entretiensProgrammes = ref<number>(0)
@@ -155,19 +170,14 @@ async function fetchKpis(){
   loading.value = true
   error.value = null
   try{
-    const [allCands, submittedCands, interviews, delibs, retenus] = await Promise.all([
-      candidateService.list({ per_page: 1 }),
-      candidateService.list({ is_submitted: 'true', per_page: 1 }),
-      interviewService.list({ per_page: 1 }),
-      deliberationService.list({ per_page: 1 }) as Promise<any>,
-      http.get('/comite-enseignants/retenus', { params: { per_page: 1 } })
-    ])
-
-    totalCandidats.value = allCands.meta?.total ?? 0
-    dossiersSoumis.value = submittedCands.meta?.total ?? 0
-    entretiensProgrammes.value = (interviews as any).meta?.total ?? 0
-    totalDecisions.value = delibs.meta?.total ?? 0
-    retained.value = (retenus.data?.meta?.total) ?? 0
+    const { data } = await http.get('/comite-enseignants/kpis')
+    totalCandidats.value = data?.total_candidats ?? 0
+    dossiersSoumis.value = data?.dossiers_soumis ?? 0
+    entretiensProgrammes.value = data?.entretiens_programmes ?? 0
+    totalDecisions.value = data?.deliberations_total ?? 0
+    retained.value = data?.retenus_total ?? 0
+    // Also set todo deliberations if available
+    todoDelibsCount.value = data?.deliberations_todo ?? null
   }catch(e: any){
     error.value = e?.response?.data?.message || e?.message || 'Erreur lors du chargement du tableau de bord'
   }finally{
@@ -235,6 +245,81 @@ const breadcrumbItems = [
 ]
 
 onMounted(fetchAll)
+
+async function exportExcelByExpertise(){
+  if(exporting.value) return
+  exporting.value = true
+  exportError.value = null
+  try{
+    const res = await http.get('/comite-enseignants/export-professeurs-excel', { responseType: 'blob' }) as any
+    // Try to detect if it's an error JSON returned as blob
+    const contentType = res?.headers?.['content-type'] || res?.headers?.get?.('content-type') || ''
+    if(String(contentType).includes('application/json')){
+      const text = await (res.data?.text ? res.data.text() : new Response(res.data).text())
+      let msg = 'Export échoué'
+      try{ const j = JSON.parse(text); msg = j?.message || msg }catch{}
+      throw new Error(msg)
+    }
+
+    const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+    // Extract filename from header if present
+    let filename = 'professeurs-par-domaine.xlsx'
+    const dispo = res?.headers?.['content-disposition'] || res?.headers?.get?.('content-disposition')
+    if(dispo){
+      const m = /filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i.exec(String(dispo))
+      const raw = decodeURIComponent(m?.[1] || m?.[2] || '')
+      if(raw) filename = raw
+    }
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    window.URL.revokeObjectURL(url)
+  }catch(e:any){
+    exportError.value = e?.response?.data?.message || e?.message || 'Erreur lors de l\'export Excel'
+  }finally{
+    exporting.value = false
+  }
+}
+
+async function exportExcelByDiplomeCategorie(){
+  if(exporting.value) return
+  exporting.value = true
+  exportError.value = null
+  try{
+    const res = await http.get('/comite-enseignants/export-professeurs-par-diplome', { responseType: 'blob' }) as any
+    const contentType = res?.headers?.['content-type'] || res?.headers?.get?.('content-type') || ''
+    if(String(contentType).includes('application/json')){
+      const text = await (res.data?.text ? res.data.text() : new Response(res.data).text())
+      let msg = 'Export échoué'
+      try{ const j = JSON.parse(text); msg = j?.message || msg }catch{}
+      throw new Error(msg)
+    }
+    const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+    let filename = 'professeurs-par-diplome.xlsx'
+    const dispo = res?.headers?.['content-disposition'] || res?.headers?.get?.('content-disposition')
+    if(dispo){
+      const m = /filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i.exec(String(dispo))
+      const raw = decodeURIComponent(m?.[1] || m?.[2] || '')
+      if(raw) filename = raw
+    }
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    window.URL.revokeObjectURL(url)
+  }catch(e:any){
+    exportError.value = e?.response?.data?.message || e?.message || 'Erreur lors de l\'export Excel'
+  }finally{
+    exporting.value = false
+  }
+}
 </script>
 
 <style scoped>

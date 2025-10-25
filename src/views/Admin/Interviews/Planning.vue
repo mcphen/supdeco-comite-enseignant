@@ -231,7 +231,7 @@ function onTypeChange(){
 async function fetchUninvitedCandidates(){
   try {
     // Fetch latest submitted candidates, filter by interview_at null
-    const res = await candidateService.list({ decision_status: 'soumis', per_page: 100, sort: 'submitted_at', dir: 'desc' })
+    const res = await candidateService.list({ is_submitted: true, per_page: 100, sort: 'submitted_at', dir: 'desc' })
     uninvitedCandidates.value = (res.data || []).filter((c: any) => !c.interview_at)
   } catch (e) {
     // fallback: try without status filter
@@ -518,7 +518,7 @@ watch(() => activeView.value, async (val) => {
 </script>
 
 <style scoped>
-.wrap { display: grid; gap: 16px; background: #ffffff; padding: 12px; }
+.wrap { display: grid; gap: 16px; background: #ffffff; padding: 12px; max-width: 100%; overflow-x: hidden; }
 .row { display:flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .view-toggle { display:flex; gap: 8px; }
 .filters { display:flex; gap: 8px; flex-wrap: wrap; align-items: center; }

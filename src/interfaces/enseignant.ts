@@ -24,6 +24,10 @@ export interface EnseignantCandidatureDTO {
   interview_at?: string | null
   decision_status?: string | null
   decision_at?: string | null
+  // Documents KPIs for committee list
+  docs_uploaded?: number
+  docs_required?: number
+  has_started_upload?: boolean
   // tel is optional depending on DB
   tel?: string
   telephone?: string

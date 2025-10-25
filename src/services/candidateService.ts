@@ -20,6 +20,7 @@ export interface CandidateQuery {
   min_experience_pro?: number
   max_experience_pro?: number
   domaines_expertise?: string // comma separated
+  expertise_ids?: string // comma separated IDs (pivot filter)
   submitted_from?: string
   submitted_to?: string
   interview_from?: string
